@@ -23,7 +23,7 @@ header svg{display:block;height:34px;width:auto;fill:currentColor}
 nav{display:flex;gap:28px}
 nav a,.mark{display:flex;align-items:center;min-height:44px}
 nav a:hover,footer a:hover{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}
-.hero img{width:100%;height:min(76vh,62vw);object-fit:cover;object-position:50% 60%}
+.hero img{width:100%;height:min(76vh,62vw);object-fit:cover;object-position:var(--wide)}
 .intro{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px 40px;padding:28px var(--side) clamp(72px,11vw,170px)}
 .intro p,.soft{color:var(--soft)}
 #works{padding:0 var(--side)}
@@ -64,7 +64,7 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 32px;pa
 .sound iframe{display:block;width:100%;border:0;margin:4px 0 20px}.sound .yt{aspect-ratio:16/9}.sound .sc{height:166px}
 @media(max-width:760px){.sound{grid-template-columns:1fr}
 
-.hero img{height:62vh;object-position:72% 50%}
+.hero img{height:62vh;object-position:var(--tall)}
 #index a{grid-template-columns:7.2em 1fr;gap:0 16px}#index a span:nth-child(2){text-align:right}#index a span:nth-child(3),#index a span:nth-child(4){grid-column:1/-1}#index a span:nth-child(5){display:none}
 .about{grid-template-columns:1fr}
 .reel img{--iw:min(calc(100vw - 2*var(--side)),calc(46vh*var(--r)))}
@@ -79,7 +79,7 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 32px;pa
 <nav><a href="#works">Works</a><a href="#index">Index</a></nav>
 </header>
 <main id="home">
-<div class="hero"><a href="#no-40"><img src="img/hero.jpg" width="2000" height="1157" alt="No. 40, a mandolin with a spruce top, oval sound hole and red padauk sides, on black"></a></div>
+<div class="hero"><a id="cover"><img alt=""></a></div>
 <div class="intro"><h1>Mandolins</h1><p>2002-2019</p></div>
 <section id="works" aria-label="Works"></section>
 <section id="index"><h2>Index</h2><ul id="list"></ul></section>
@@ -111,6 +111,13 @@ $('clips').addEventListener('click',e=>{const a=e.target.closest('a');if(!a||win
   const c=a.dataset.clip,f=document.createElement('iframe'),yt=c[0]==='y';f.className=yt?'yt':'sc';f.title=a.firstChild.textContent;f.allow='autoplay; encrypted-media; fullscreen; picture-in-picture';
   f.src=yt?`https://www.youtube-nocookie.com/embed/${c.slice(3)}?autoplay=1&rel=0`:`https://w.soundcloud.com/player/?url=${encodeURIComponent(page(c))}&color=%23111111&auto_play=true&hide_related=true&show_comments=false&show_user=false&show_reposts=false&show_teaser=false`;
   a.setAttribute('aria-expanded','true');a.after(f)});
+// Cover: a random pick on each load, never the same one twice in a row. [image key, photo number, crop focus on wide screens, on phones]
+// Only photos at least 1600 px wide are listed, so the cover stays sharp.
+const COVERS=[['40',1,'50% 60%','72% 50%'],['39',2,'50% 50%','40% 50%'],['38',1,'50% 50%','35% 50%'],['36',1,'50% 50%','35% 50%'],['34',1,'50% 50%','45% 50%'],['31',2,'50% 50%','22% 50%'],['27',1,'50% 50%','60% 50%'],['25',2,'50% 50%','45% 50%'],['24',1,'50% 60%','15% 50%'],['23',2,'50% 50%','75% 50%'],['22',1,'50% 50%','75% 50%'],['20',2,'50% 50%','40% 50%'],['19',2,'50% 50%','60% 50%'],['18',3,'50% 50%','60% 50%'],['14',2,'50% 50%','40% 50%'],['2',2,'50% 50%','50% 50%']];
+{let last;try{last=localStorage.cover}catch{}
+  const pool=COVERS.filter(c=>c[0]!==last),[k,n,wide,tall]=pool[Math.floor(Math.random()*pool.length)],w=by[k],i=$('cover').firstChild;
+  try{localStorage.cover=k}catch{}
+  $('cover').href='#'+w.id;i.style.cssText=`--wide:${wide};--tall:${tall}`;[i.width,i.height]=w.photos[n-1];i.alt=say(w);i.src=`img/${k}-${n}.jpg`}
 const reel=$('reel');let at=0,back=0,open=false;
 const mid=e=>e.offsetLeft+e.offsetWidth/2;
 const mark=()=>{const m=reel.scrollLeft+reel.clientWidth/2,k=[...reel.children];if(!k.length)return;
