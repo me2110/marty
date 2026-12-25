@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Jacobson mandolins</title>
-<meta name="description" content="Handmade mandolins by Marty Jacobson, 2002-2019. Photographs and woods of each instrument.">
+<meta name="description" content="Handmade mandolins by Marty Jacobson, 2002-2019. Photographs, woods and sound clips of each instrument.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Goudy+Bookletter+1911&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#101010);--ink:light-dark(#111,#f1f1f1);--soft:light-dark(#686868,#a0a0a0);--line:light-dark(#dcdcdc,#333);--gap:clamp(20px,3.2vw,56px);--side:clamp(18px,3.2vw,56px)}
@@ -55,7 +55,15 @@ dt{color:var(--soft)}
 .turn{display:flex;justify-content:space-between;gap:20px;border-top:1px solid var(--line);margin:0 var(--side);padding:12px 0 40px}
 .turn a{display:flex;align-items:center;min-height:44px}.turn a:hover{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}
 footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 32px;padding:0 var(--side) 40px;color:var(--soft)}
-@media(max-width:760px){
+.sound{display:grid;grid-template-columns:1fr 2fr;gap:12px var(--gap);padding:0 var(--side) clamp(64px,8vw,120px)}
+.sound p{color:var(--soft);padding-top:10px}.sound ul{border-bottom:1px solid var(--line)}
+.sound li{list-style:none;border-top:1px solid var(--line)}
+.sound a{display:flex;justify-content:space-between;gap:16px;align-items:center;min-height:48px}
+.sound a span+span{color:var(--soft)}
+.sound a:hover span:first-child,.sound a[aria-expanded=true] span:first-child{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}
+.sound iframe{display:block;width:100%;border:0;margin:4px 0 20px}.sound .yt{aspect-ratio:16/9}.sound .sc{height:166px}
+@media(max-width:760px){.sound{grid-template-columns:1fr}
+
 .hero img{height:62vh;object-position:72% 50%}
 #index a{grid-template-columns:7.2em 1fr;gap:0 16px}#index a span:nth-child(2){text-align:right}#index a span:nth-child(3),#index a span:nth-child(4){grid-column:1/-1}#index a span:nth-child(5){display:none}
 .about{grid-template-columns:1fr}
@@ -82,6 +90,7 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 32px;pa
 <button id="prev" aria-label="Previous photograph"><svg viewBox="0 0 26 14"><path d="M26 7H1M7 1 1 7l6 6"/></svg></button>
 <button id="next" aria-label="Next photograph"><svg viewBox="0 0 26 14"><path d="M0 7h25M19 1l6 6-6 6"/></svg></button></div></div>
 <div class="about"><div><h1 id="name"></h1><p class="soft" id="year"></p></div><dl id="specs"></dl></div>
+<section class="sound" id="sound" aria-label="Listen"><p>Listen</p><ul id="clips"></ul></section>
 <div class="turn"><a id="newer"></a><a id="older"></a></div>
 </main>
 <footer><span>Jacobson Fine Instruments</span><span>Atlanta, Georgia</span></footer>
@@ -94,6 +103,14 @@ const $=i=>document.getElementById(i),by=Object.fromEntries(WORKS.map(w=>[w.img,
 const say=w=>[w.name,w.top&&w.top.toLowerCase()+' top',w.back&&w.back.toLowerCase()+' back'].filter(Boolean).join(', ');
 $('works').innerHTML=ROWS.map(([c,...k])=>`<div class="row ${c}">${k.map(i=>{const w=by[i],[x,y]=w.photos[0];return `<a class="work${y>x?' tall':''}" style="--r:${(x/y).toFixed(3)}" href="#${w.id}"><img loading="lazy" src="img/${i}-1.jpg" width="${x}" height="${y}" alt="${say(w)}"><div class="cap"><span>${w.name}</span><span class="soft">${w.year}</span></div></a>`}).join('')}</div>`).join('');
 $('list').innerHTML=WORKS.map(w=>`<li><a href="#${w.id}"><span>${w.name}</span><span>${w.year}</span><span>${w.top}</span><span>${w.back}</span><span>${w.holes}</span></a></li>`).join('');
+// Clips load only when clicked. Framed previews block players, so there the link opens SoundCloud or YouTube instead.
+const page=c=>c[0]==='y'?'https://www.youtube.com/watch?v='+c.slice(3):'https://soundcloud.com/martyjacobson/'+c.slice(3);
+const hush=()=>{for(const f of $('clips').querySelectorAll('iframe'))f.remove();for(const a of $('clips').querySelectorAll('[aria-expanded]'))a.removeAttribute('aria-expanded')};
+$('clips').addEventListener('click',e=>{const a=e.target.closest('a');if(!a||window.top!==window||e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();
+  const on=a.hasAttribute('aria-expanded');hush();if(on)return;
+  const c=a.dataset.clip,f=document.createElement('iframe'),yt=c[0]==='y';f.className=yt?'yt':'sc';f.title=a.firstChild.textContent;f.allow='autoplay; encrypted-media; fullscreen; picture-in-picture';
+  f.src=yt?`https://www.youtube-nocookie.com/embed/${c.slice(3)}?autoplay=1&rel=0`:`https://w.soundcloud.com/player/?url=${encodeURIComponent(page(c))}&color=%23111111&auto_play=true&hide_related=true&show_comments=false&show_user=false&show_reposts=false&show_teaser=false`;
+  a.setAttribute('aria-expanded','true');a.after(f)});
 const reel=$('reel');let at=0,back=0,open=false;
 const mid=e=>e.offsetLeft+e.offsetWidth/2;
 const mark=()=>{const m=reel.scrollLeft+reel.clientWidth/2,k=[...reel.children];if(!k.length)return;
@@ -117,7 +134,7 @@ const go=n=>glide(at+n);
 const show=()=>{const h=location.hash.slice(1),n=WORKS.findIndex(w=>w.id===h),w=WORKS[n];
   if(w&&!open)back=scrollY;
   $('home').hidden=!!w;$('one').hidden=!w;
-  if(!w){const was=open;open=false;document.title='Jacobson mandolins';
+  if(!w){hush();const was=open;open=false;document.title='Jacobson mandolins';
     if(h==='index')$('index').scrollIntoView({behavior:was?'instant':'auto'});
     else if(was)scrollTo({top:h==='works'&&back?back:0,behavior:'instant'});
     return}
@@ -125,6 +142,8 @@ const show=()=>{const h=location.hash.slice(1),n=WORKS.findIndex(w=>w.id===h),w=
   reel.innerHTML=w.photos.map(([x,y],i)=>`<img src="img/${w.img}-${i+1}.jpg" width="${x}" height="${y}" style="--r:${(x/y).toFixed(3)};--w:${x}" alt="${w.name}, photograph ${i+1}">`).join('');
   $('name').textContent=w.name;$('year').textContent=w.year;
   $('specs').innerHTML=Object.entries({Top:w.top,Back:w.back,'Sound holes':w.holes,...w.specs}).filter(e=>e[1]).map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
+  $('sound').hidden=!w.sound;
+  $('clips').innerHTML=(w.sound||[]).map(([t,c])=>`<li><a href="${page(c)}" data-clip="${c}" target="_blank" rel="noopener"><span>${t}</span><span>${c[0]==='y'?'Video':'Audio'}</span></a></li>`).join('');
   for(const[i,o]of[['newer',WORKS[n-1]],['older',WORKS[n+1]]]){const a=$(i);a.textContent=o?o.name:'';o?a.href='#'+o.id:a.removeAttribute('href')}
   scrollTo({top:0,behavior:'instant'});stop();reel.scrollLeft=0;mark()};
 $('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);
